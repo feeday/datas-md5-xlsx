@@ -14,6 +14,7 @@ from datetime import datetime
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import xlsxwriter
+from extractor import ExtractDialog
 
 HEADERS = ['提交相对路径', 'MD5', '字节数', '源数据完整路径']
 MAX_ROWS = 1048575
@@ -153,7 +154,7 @@ def gib(n):
 class App:
     def __init__(self, root):
         self.root = root
-        root.title('数据提交表生成工具 · MD5 / XLSX')
+        root.title('数据提交与提取工具 V2.0 · MD5 / XLSX')
         root.geometry('850x510')
         root.minsize(720, 460)
         root.columnconfigure(0, weight=1)
@@ -174,7 +175,7 @@ class App:
         main = ttk.Frame(root, padding=22)
         main.grid(sticky='nsew')
         main.columnconfigure(0, weight=1)
-        ttk.Label(main, text='数据提交表生成工具', style='Title.TLabel').grid(sticky='w')
+        ttk.Label(main, text='数据提交与提取工具 V2.0', style='Title.TLabel').grid(sticky='w')
         ttk.Label(main, text='选择数据目录，递归计算MD5并生成Excel清单。只读源数据，不访问提交目录。', wraplength=720).grid(sticky='w', pady=(6,16))
         form = ttk.LabelFrame(main, text='目录与输出', padding=12)
         form.grid(sticky='ew')
@@ -204,6 +205,8 @@ class App:
         self.go.pack(side='left',ipadx=12,ipady=4)
         self.stop = ttk.Button(actions,text='取消',command=self.cancel,state='disabled')
         self.stop.pack(side='left',padx=8)
+        self.extract_btn = ttk.Button(actions,text='按Excel提取数据',command=lambda: ExtractDialog(root))
+        self.extract_btn.pack(side='left',padx=8,ipadx=8,ipady=4)
         self.open_btn = ttk.Button(actions,text='打开保存位置',command=self.open_folder,state='disabled')
         self.open_btn.pack(side='right')
         ttk.Label(main,text='清单字段：提交相对路径 / MD5 / 字节数 / 源数据完整路径',foreground='#666666').grid(sticky='w',pady=(12,0))
@@ -249,7 +252,7 @@ class App:
         self.running = True
         self.event.clear()
         self.result = None
-        for w in (self.source_entry,self.output_entry,self.source_button,self.output_button,self.go,self.open_btn):
+        for w in (self.source_entry,self.output_entry,self.source_button,self.output_button,self.go,self.open_btn,self.extract_btn):
             w.configure(state='disabled')
         self.stop.configure(state='normal')
         self.status.set('正在扫描目录…')
@@ -275,7 +278,7 @@ class App:
         self.bar.stop()
         self.bar.configure(mode='determinate')
         self.running = False
-        for w in (self.source_entry,self.output_entry,self.source_button,self.output_button,self.go):
+        for w in (self.source_entry,self.output_entry,self.source_button,self.output_button,self.go,self.extract_btn):
             w.configure(state='normal')
         self.stop.configure(state='disabled')
 
