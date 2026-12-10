@@ -1,0 +1,2 @@
+XlsxWriter==3.2.5
+PyInstaller==6.14.2
